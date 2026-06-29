@@ -1,0 +1,1042 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AveryQ · CTO OS — Day 1</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Inter:wght@300;400;500;600&display=swap');
+
+  :root {
+    --bg: #0a0c10;
+    --surface: #111318;
+    --surface2: #181c24;
+    --border: #1e2330;
+    --border-bright: #2a3045;
+    --text: #c8d0e0;
+    --text-dim: #5a6478;
+    --text-bright: #e8edf5;
+    --red: #ff4757;
+    --orange: #ff8c42;
+    --yellow: #ffd166;
+    --green: #06d6a0;
+    --blue: #4cc9f0;
+    --purple: #7c5cbf;
+    --accent: #4cc9f0;
+    --mono: 'IBM Plex Mono', monospace;
+    --sans: 'Inter', sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 13px;
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  /* HEADER */
+  .header {
+    border-bottom: 1px solid var(--border);
+    padding: 18px 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--surface);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .logo {
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--accent);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  .logo span { color: var(--text-dim); font-weight: 400; }
+
+  .header-meta {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text-dim);
+    text-align: right;
+  }
+
+  .header-meta strong { color: var(--text); display: block; font-size: 12px; }
+
+  /* NAV TABS */
+  .tabs {
+    display: flex;
+    gap: 0;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+    padding: 0 28px;
+    overflow-x: auto;
+  }
+
+  .tab {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text-dim);
+    padding: 10px 18px;
+    border: none;
+    background: none;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    white-space: nowrap;
+    transition: all 0.15s;
+    letter-spacing: 0.05em;
+  }
+
+  .tab:hover { color: var(--text); }
+  .tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+  /* MAIN LAYOUT */
+  .main { padding: 24px 28px; max-width: 1400px; }
+
+  /* PANELS */
+  .panel-grid {
+    display: none;
+    gap: 16px;
+    flex-direction: column;
+  }
+  .panel-grid.active { display: flex; }
+
+  /* SECTION LABEL */
+  .section-label {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  /* CARD */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 20px 22px;
+  }
+
+  .card-title {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text-dim);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+  }
+
+  /* RADAR GRID */
+  .radar-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  @media (max-width: 800px) { .radar-grid { grid-template-columns: 1fr; } }
+
+  /* RADAR ITEM */
+  .radar-item {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    padding: 16px 18px;
+  }
+
+  .radar-item.full { grid-column: 1 / -1; }
+
+  .radar-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text-dim);
+    letter-spacing: 0.1em;
+    margin-bottom: 10px;
+  }
+
+  .dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .dot-red { background: var(--red); box-shadow: 0 0 8px var(--red); }
+  .dot-orange { background: var(--orange); box-shadow: 0 0 8px var(--orange); }
+  .dot-yellow { background: var(--yellow); box-shadow: 0 0 6px var(--yellow); }
+  .dot-green { background: var(--green); box-shadow: 0 0 8px var(--green); }
+  .dot-blue { background: var(--blue); box-shadow: 0 0 8px var(--blue); }
+  .dot-purple { background: var(--purple); box-shadow: 0 0 8px var(--purple); }
+
+  .radar-content { color: var(--text); font-size: 13px; line-height: 1.7; }
+
+  .radar-content strong { color: var(--text-bright); }
+
+  .tag {
+    display: inline-block;
+    font-family: var(--mono);
+    font-size: 10px;
+    padding: 2px 7px;
+    border-radius: 3px;
+    letter-spacing: 0.05em;
+    margin-top: 8px;
+  }
+  .tag-red { background: rgba(255,71,87,0.12); color: var(--red); border: 1px solid rgba(255,71,87,0.3); }
+  .tag-orange { background: rgba(255,140,66,0.12); color: var(--orange); border: 1px solid rgba(255,140,66,0.3); }
+  .tag-green { background: rgba(6,214,160,0.1); color: var(--green); border: 1px solid rgba(6,214,160,0.25); }
+  .tag-blue { background: rgba(76,201,240,0.1); color: var(--blue); border: 1px solid rgba(76,201,240,0.25); }
+  .tag-yellow { background: rgba(255,209,102,0.1); color: var(--yellow); border: 1px solid rgba(255,209,102,0.25); }
+
+  /* COMPETITOR TABLE */
+  .comp-table { width: 100%; border-collapse: collapse; }
+  .comp-table th {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--text-dim);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 8px 12px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+  }
+  .comp-table td {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border);
+    color: var(--text);
+    font-size: 12px;
+    vertical-align: top;
+  }
+  .comp-table tr:last-child td { border-bottom: none; }
+  .comp-table tr:hover td { background: var(--surface2); }
+
+  .badge {
+    display: inline-block;
+    font-size: 10px;
+    padding: 2px 6px;
+    border-radius: 3px;
+    font-family: var(--mono);
+  }
+  .badge-good { background: rgba(6,214,160,0.1); color: var(--green); }
+  .badge-warn { background: rgba(255,209,102,0.1); color: var(--yellow); }
+  .badge-bad { background: rgba(255,71,87,0.1); color: var(--red); }
+  .badge-neutral { background: rgba(76,201,240,0.1); color: var(--blue); }
+
+  /* LEARNING CARD */
+  .learn-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 12px;
+  }
+
+  .learn-card {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    padding: 16px;
+  }
+
+  .learn-domain {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--accent);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  .learn-title { font-size: 13px; font-weight: 600; color: var(--text-bright); margin-bottom: 8px; }
+  .learn-body { font-size: 12px; color: var(--text); line-height: 1.65; }
+
+  /* ARCH PLAN */
+  .arch-row {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 12px;
+    align-items: flex-start;
+  }
+  .arch-num {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--text-dim);
+    padding: 4px 8px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+  .arch-content { flex: 1; }
+  .arch-title { font-weight: 600; color: var(--text-bright); margin-bottom: 4px; font-size: 13px; }
+  .arch-desc { color: var(--text); font-size: 12px; line-height: 1.6; }
+  .arch-meta {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--text-dim);
+    margin-top: 5px;
+  }
+
+  /* SCORE METER */
+  .score-row { margin-bottom: 10px; }
+  .score-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    margin-bottom: 4px;
+    color: var(--text);
+  }
+  .score-label span { font-family: var(--mono); font-size: 11px; }
+  .score-bar { height: 4px; background: var(--border); border-radius: 2px; }
+  .score-fill { height: 100%; border-radius: 2px; background: var(--accent); transition: width 0.8s ease; }
+
+  /* INSIGHT BOX */
+  .insight {
+    background: linear-gradient(135deg, rgba(76,201,240,0.06), rgba(124,92,191,0.06));
+    border: 1px solid rgba(76,201,240,0.2);
+    border-radius: 6px;
+    padding: 18px 20px;
+    font-size: 14px;
+    color: var(--text-bright);
+    line-height: 1.75;
+  }
+
+  .insight strong { color: var(--accent); }
+
+  /* OPPORTUNITY BOX */
+  .opportunity {
+    background: linear-gradient(135deg, rgba(6,214,160,0.06), rgba(76,201,240,0.04));
+    border: 1px solid rgba(6,214,160,0.2);
+    border-radius: 6px;
+    padding: 18px 20px;
+  }
+  .opportunity-title {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--green);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+  .opportunity-body { font-size: 13px; color: var(--text-bright); line-height: 1.75; }
+
+  /* PRIORITY LIST */
+  .priority-item {
+    display: flex;
+    gap: 14px;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .priority-item:last-child { border-bottom: none; }
+  .priority-rank {
+    font-family: var(--mono);
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--border-bright);
+    flex-shrink: 0;
+    width: 28px;
+  }
+  .priority-content { flex: 1; }
+  .priority-title { font-weight: 600; color: var(--text-bright); margin-bottom: 4px; }
+  .priority-why { font-size: 12px; color: var(--text); line-height: 1.6; }
+
+  /* WARNING LIST */
+  .warn-item {
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+    color: var(--text);
+    line-height: 1.6;
+  }
+  .warn-item:last-child { border-bottom: none; }
+  .warn-item::before { content: '↗'; color: var(--orange); margin-right: 8px; font-size: 12px; }
+
+  /* CODE BLOCK */
+  .code {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    padding: 14px 16px;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text);
+    line-height: 1.8;
+    overflow-x: auto;
+    white-space: pre;
+  }
+
+  .code .c { color: var(--text-dim); }
+  .code .k { color: var(--blue); }
+  .code .s { color: var(--green); }
+  .code .v { color: var(--orange); }
+
+  /* ROW LAYOUT */
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 700px) { .row { grid-template-columns: 1fr; } }
+
+  .row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+  @media (max-width: 900px) { .row-3 { grid-template-columns: 1fr; } }
+
+  /* STAT */
+  .stat-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; }
+  .stat-card {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    padding: 14px 16px;
+  }
+  .stat-value { font-family: var(--mono); font-size: 22px; font-weight: 600; color: var(--text-bright); }
+  .stat-label { font-size: 11px; color: var(--text-dim); margin-top: 4px; }
+  .stat-change { font-family: var(--mono); font-size: 11px; margin-top: 6px; }
+  .up { color: var(--green); }
+  .down { color: var(--red); }
+  .neutral { color: var(--yellow); }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 4px; height: 4px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border-bright); border-radius: 2px; }
+
+  /* PULSE */
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+  .live { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--red); animation: pulse 2s infinite; margin-right: 5px; }
+
+  /* ARCH DIAGRAM */
+  .flow {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    flex-wrap: wrap;
+    padding: 16px 0;
+    row-gap: 8px;
+  }
+  .flow-node {
+    background: var(--surface2);
+    border: 1px solid var(--border-bright);
+    border-radius: 4px;
+    padding: 8px 14px;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text);
+    white-space: nowrap;
+  }
+  .flow-node.highlight {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  .flow-arrow {
+    font-family: var(--mono);
+    color: var(--text-dim);
+    padding: 0 6px;
+    font-size: 12px;
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div>
+    <div class="logo">AveryQ · <span>CTO OS</span></div>
+    <div style="font-size:11px; color:var(--text-dim); margin-top:3px; font-family:var(--mono);">Altrix Labs · Hyderabad</div>
+  </div>
+  <div class="header-meta">
+    <strong>Monday, 29 June 2026</strong>
+    <span><span class="live"></span>Day 1 Briefing · T−58 days to August launch</span>
+  </div>
+</div>
+
+<div class="tabs">
+  <button class="tab active" onclick="show('radar')">⬡ CTO Radar</button>
+  <button class="tab" onclick="show('competitors')">⚔ Competition</button>
+  <button class="tab" onclick="show('learning')">🧠 Today's Learning</button>
+  <button class="tab" onclick="show('priorities')">▲ Top Priorities</button>
+  <button class="tab" onclick="show('architecture')">⚙ CTO OS Architecture</button>
+  <button class="tab" onclick="show('copilot')">◎ Copilot Score</button>
+</div>
+
+<div class="main">
+
+  <!-- ═══════════════ RADAR ═══════════════ -->
+  <div id="panel-radar" class="panel-grid active">
+    <div class="section-label">CTO Radar · Morning Briefing · 29 Jun 2026</div>
+
+    <div class="radar-grid">
+
+      <div class="radar-item">
+        <div class="radar-label"><div class="dot dot-red"></div> Critical · Production / Security</div>
+        <div class="radar-content">
+          <strong>No active production incidents.</strong> Pre-launch status — AveryQ is in build phase with August 2026 target. Critical action: your ZK vault architecture has not yet been audited against the 2024 ETH Zurich standard (which only Tresorit passed cleanly). Before launch, a cryptographic peer review is non-negotiable.
+          <div><span class="tag tag-red">ACTION REQUIRED · Pre-launch crypto audit</span></div>
+        </div>
+      </div>
+
+      <div class="radar-item">
+        <div class="radar-label"><div class="dot dot-orange"></div> Decisions Awaiting Approval</div>
+        <div class="radar-content">
+          <strong>Three decisions need your call this week:</strong><br>
+          1. Do you target post-quantum encryption (ML-KEM) at launch, or position for it in Q1 2027? (Market window is opening now.)<br>
+          2. Client-side vs. hybrid encryption architecture — this shapes your entire engineering roadmap.<br>
+          3. India-first or global GTM from day one?
+          <div><span class="tag tag-orange">DECIDE THIS WEEK</span></div>
+        </div>
+      </div>
+
+      <div class="radar-item">
+        <div class="radar-label"><div class="dot dot-yellow"></div> Cloud Cost Anomalies</div>
+        <div class="radar-content">
+          <strong>No live cost data yet</strong> — integration with AWS/Firebase required. However, pre-launch advisory: Firebase pricing becomes unpredictable at scale for document-heavy workloads. Recommend establishing a cloud cost baseline and alert threshold before your first 100 users. Egress costs on encrypted vaults can be a surprise.
+          <div><span class="tag tag-yellow">SET UP BILLING ALERTS BEFORE LAUNCH</span></div>
+        </div>
+      </div>
+
+      <div class="radar-item">
+        <div class="radar-label"><div class="dot dot-green"></div> AI Features Worth Building This Week</div>
+        <div class="radar-content">
+          <strong>Highest-ROI AI feature for AveryQ right now:</strong> AI-powered document classification that runs <em>client-side</em> (on-device) before encryption — so documents are tagged and searchable without the vault ever seeing plaintext. This is a genuine technical differentiator. Competitors (Proton, Tresorit) have not solved AI + ZK simultaneously. Internxt has PQC but no AI layer.
+          <div><span class="tag tag-green">10× OPPORTUNITY</span></div>
+        </div>
+      </div>
+
+      <div class="radar-item">
+        <div class="radar-label"><div class="dot dot-blue"></div> Funding, Credits & Partnerships</div>
+        <div class="radar-content">
+          <strong>Three live opportunities identified today:</strong><br>
+          · <strong>DSCI / MeitY Cyber Security Innovation Fund</strong> — cybersecurity startups with zero-trust focus are prioritised. Apply now.<br>
+          · <strong>IndiaAI Startup Financing</strong> — IndiaAI × Station F program sends 10 Indian AI startups to Paris for 4 months. Strong fit for AveryQ.<br>
+          · <strong>AWS Activate / Google for Startups</strong> — claim cloud credits before you incur production costs.
+          <div><span class="tag tag-blue">APPLY THIS WEEK</span></div>
+        </div>
+      </div>
+
+      <div class="radar-item">
+        <div class="radar-label"><div class="dot dot-purple"></div> Executive Insight · Make You a Better CTO</div>
+        <div class="radar-content">
+          <strong>The ZK + AI paradox is your moat, not a constraint.</strong> Every competitor treats zero-knowledge encryption as a reason they cannot offer AI features. Proton, Tresorit, NordLocker — all say "we can't search/classify because we can't see your files." The CTO insight: on-device ML inference, homomorphic encryption, and WASM-compiled models break this constraint. Your competitors are thinking server-side. Think client-side. That's where your defensible IP lives.
+        </div>
+      </div>
+
+      <div class="radar-item full">
+        <div class="radar-label" style="color:var(--green)">🚀 The 10× Opportunity Competitors Are Missing</div>
+        <div class="opportunity">
+          <div class="opportunity-title">Post-Quantum ZK Document Vault with On-Device AI · Available Right Now</div>
+          <div class="opportunity-body">
+            <strong>The market gap:</strong> Internxt launched post-quantum encryption (ML-KEM/Kyber) and is the only mainstream ZK provider with PQC — but has zero AI. Tresorit has enterprise compliance but is Switzerland-based and expensive. Proton is consumer. Nobody in this space is doing PQC + ZK + AI together.<br><br>
+            <strong>The window:</strong> Google publicly called for PQC migration in February 2026. Enterprise buyers are actively looking for PQC-ready document security. The PQC market was $1.58B in 2025 and is growing at 40.6% CAGR in IT/ITES — your primary segment.<br><br>
+            <strong>What AveryQ should do:</strong> Announce PQC readiness at launch (even as a beta/roadmap feature). This signals enterprise seriousness and creates press-worthiness that Proton Drive and Tresorit cannot easily counter from their existing architecture.
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="row">
+      <div class="card">
+        <div class="card-title">What Should Worry You</div>
+        <div class="warn-item">You have 58 days to launch. If cryptographic architecture isn't locked this week, you will hit a wall in testing.</div>
+        <div class="warn-item">Tresorit is the only ZK provider that passed a rigorous independent audit. Enterprise buyers will ask if AveryQ has been audited.</div>
+        <div class="warn-item">Sarvam AI just raised $234M in India, funded by HCLTech. AI engineering talent in Hyderabad just got more expensive and harder to hire.</div>
+        <div class="warn-item">Your biggest risk is not competition — it is building a security product without a clear security assurance story for enterprise buyers.</div>
+      </div>
+      <div class="card">
+        <div class="card-title">If You Only Do 3 Things Today</div>
+        <div class="priority-item">
+          <div class="priority-rank">01</div>
+          <div class="priority-content">
+            <div class="priority-title">Lock your encryption architecture decision</div>
+            <div class="priority-why">Client-side AES-256 + ECDH key exchange, with a PQC hybrid upgrade path (ML-KEM). Every other engineering decision flows from this. Ask your lead engineer to document the current implementation so you can review it.</div>
+          </div>
+        </div>
+        <div class="priority-item">
+          <div class="priority-rank">02</div>
+          <div class="priority-content">
+            <div class="priority-title">Apply for DSCI / MeitY cybersecurity grant</div>
+            <div class="priority-why">Zero-trust and security-first products are explicitly prioritised. Free capital before you need it is the best capital. Takes ~2 hours to draft an application.</div>
+          </div>
+        </div>
+        <div class="priority-item">
+          <div class="priority-rank">03</div>
+          <div class="priority-content">
+            <div class="priority-title">Set up AWS Billing Alerts + Activate credits</div>
+            <div class="priority-why">AWS Activate gives startups up to $100K in credits. You need this before production traffic hits. One unmonitored egress spike can cost thousands.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════ COMPETITION ═══════════════ -->
+  <div id="panel-competitors" class="panel-grid">
+    <div class="section-label">Competition Dashboard · ZK Document Security Market · June 2026</div>
+
+    <div class="card">
+      <div class="card-title">Competitor Landscape · Direct ZK Vault Competitors</div>
+      <table class="comp-table">
+        <thead>
+          <tr>
+            <th>Company</th>
+            <th>ZK Architecture</th>
+            <th>AI Features</th>
+            <th>PQC</th>
+            <th>Enterprise</th>
+            <th>Pricing</th>
+            <th>AveryQ Gap / Opportunity</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Tresorit</strong></td>
+            <td><span class="badge badge-good">Best-in-class</span><br>ETH Zurich audited</td>
+            <td><span class="badge badge-bad">None</span></td>
+            <td><span class="badge badge-bad">No</span></td>
+            <td><span class="badge badge-good">Strong</span><br>ISO 27001, SOC 2</td>
+            <td>$14/user/mo</td>
+            <td>No AI. No PQC. Swiss base limits India GTM. <strong>You can undercut on price + add AI.</strong></td>
+          </tr>
+          <tr>
+            <td><strong>Proton Drive</strong></td>
+            <td><span class="badge badge-good">Strong</span><br>Zero-access + ZK</td>
+            <td><span class="badge badge-bad">None</span></td>
+            <td><span class="badge badge-bad">No</span></td>
+            <td><span class="badge badge-warn">Limited</span></td>
+            <td>Consumer focus</td>
+            <td>Consumer-first brand. No enterprise compliance. <strong>Your enterprise posture beats them.</strong></td>
+          </tr>
+          <tr>
+            <td><strong>Internxt</strong></td>
+            <td><span class="badge badge-good">Good</span></td>
+            <td><span class="badge badge-bad">None</span></td>
+            <td><span class="badge badge-good">ML-KEM</span><br>First mover</td>
+            <td><span class="badge badge-warn">Minimal</span></td>
+            <td>Low / Lifetime</td>
+            <td><strong>Only competitor with PQC.</strong> No AI, no enterprise compliance. Watch closely — they could add AI faster than you add PQC.</td>
+          </tr>
+          <tr>
+            <td><strong>NordLocker</strong></td>
+            <td><span class="badge badge-good">Strong</span><br>Vault model</td>
+            <td><span class="badge badge-bad">None</span></td>
+            <td><span class="badge badge-bad">No</span></td>
+            <td><span class="badge badge-warn">Basic</span></td>
+            <td>$3-7/user/mo</td>
+            <td>Nord brand is consumer trust. No enterprise roadmap visible. <strong>Collaboration gap.</strong></td>
+          </tr>
+          <tr>
+            <td><strong>Sync.com</strong></td>
+            <td><span class="badge badge-good">E2E default</span></td>
+            <td><span class="badge badge-bad">None</span></td>
+            <td><span class="badge badge-bad">No</span></td>
+            <td><span class="badge badge-warn">Medium</span><br>Office-like apps</td>
+            <td>$8-15/user/mo</td>
+            <td>PIPEDA (Canada) compliance — regulatory moat for Canadian market only. <strong>India has no equivalent ZK-compliance player.</strong></td>
+          </tr>
+          <tr>
+            <td><strong>Akeyless</strong></td>
+            <td><span class="badge badge-good">DFC zero-knowledge</span></td>
+            <td><span class="badge badge-warn">Limited</span></td>
+            <td><span class="badge badge-warn">Roadmap</span></td>
+            <td><span class="badge badge-good">Enterprise</span><br>FIPS 140-2</td>
+            <td>Enterprise pricing</td>
+            <td>Secrets management, not document vault. Different use case. <strong>Potential integration partner.</strong></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="row">
+      <div class="card">
+        <div class="card-title">AveryQ Differentiation Matrix</div>
+        <div class="insight">
+          The market has two camps: <strong>security-first with no AI</strong> (Tresorit, Proton, NordLocker) and <strong>AI-first with compromised security</strong> (Google Drive, Dropbox, OneDrive). <strong>Nobody is building both.</strong><br><br>
+          AveryQ's position: ZK + AI + PQC-ready + India-native compliance. This is an unoccupied quadrant in a $1.58B+ growing market. The risk: it is technically hard. The opportunity: it is technically hard, which means large players won't copy it quickly.
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Competitive Intelligence Gaps to Fill</div>
+        <div class="warn-item">Check Internxt's GitHub for AI-related commits — they may be building AI features in stealth.</div>
+        <div class="warn-item">Monitor Tresorit's job postings for ML/AI engineers — first signal they're pivoting.</div>
+        <div class="warn-item">Proton has a large engineering team. An AI feature announcement from them would be high-impact. Set a Google Alert.</div>
+        <div class="warn-item">India has no ZK document vault built specifically for Indian compliance (DPDP Act 2023). This is an unserved regulatory niche.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════ LEARNING ═══════════════ -->
+  <div id="panel-learning" class="panel-grid">
+    <div class="section-label">Personal CTO Dashboard · Today's High-Leverage Learning · 29 Jun 2026</div>
+    <div style="font-size:12px; color:var(--text-dim); margin-bottom:14px;">Designed for 20–30 minutes. One concept per domain, chosen for direct relevance to AveryQ.</div>
+
+    <div class="learn-grid">
+
+      <div class="learn-card">
+        <div class="learn-domain">Architecture</div>
+        <div class="learn-title">Client-Side Encryption (CSE) vs Server-Side Encryption (SSE)</div>
+        <div class="learn-body">
+          <strong>The concept:</strong> In SSE, the cloud provider holds the encryption key — they encrypt for you, but they can also decrypt. Google Drive and Dropbox do this. In CSE (what ZK vaults use), encryption happens on <em>your device</em> before upload. The provider only ever sees ciphertext.<br><br>
+          <strong>Why it matters for AveryQ:</strong> Your entire trust promise lives on CSE being correctly implemented. If your key management has a flaw (e.g., keys are derived from passwords stored server-side), your ZK claim is false. This is what the ETH Zurich audit exposed in competitors — not the algorithm, but the key management.
+        </div>
+      </div>
+
+      <div class="learn-card">
+        <div class="learn-domain">Security</div>
+        <div class="learn-title">Harvest Now, Decrypt Later (HNDL)</div>
+        <div class="learn-body">
+          <strong>The concept:</strong> Nation-state adversaries are capturing encrypted network traffic today and storing it. When quantum computers arrive (estimated 2030–2035), they will decrypt it retroactively. Data encrypted in 2026 with RSA or ECC could be readable by 2031.<br><br>
+          <strong>Why it matters for AveryQ:</strong> Any customer storing contracts, IP, medical records, or financial data in AveryQ needs to know their files are safe against HNDL. This is your enterprise sales argument for building PQC into AveryQ — not "future-proofing," but <em>protecting data from threats that are active today.</em>
+        </div>
+      </div>
+
+      <div class="learn-card">
+        <div class="learn-domain">AI</div>
+        <div class="learn-title">On-Device / Edge AI Inference</div>
+        <div class="learn-body">
+          <strong>The concept:</strong> AI models can run locally in a browser (via WebAssembly or WebGPU) or on a mobile device, without ever sending data to a server. Libraries like Transformers.js enable this. Models under 500MB can run meaningfully in-browser today.<br><br>
+          <strong>Why it matters for AveryQ:</strong> This is the technical solution to the ZK + AI paradox. Run document classification, smart tagging, and semantic search on the client before encryption. Your server sees nothing. Your AI sees the plaintext briefly, locally, and ephemerally. This is genuinely novel in the ZK vault space.
+        </div>
+      </div>
+
+      <div class="learn-card">
+        <div class="learn-domain">Cloud</div>
+        <div class="learn-title">Egress Costs — The Hidden Cloud Tax</div>
+        <div class="learn-body">
+          <strong>The concept:</strong> Cloud providers charge to move data <em>out</em> of their network (egress). Storing data is cheap. Downloading it is not. AWS charges ~$0.09/GB out to the internet. For a document vault where users download files constantly, this becomes significant fast.<br><br>
+          <strong>Why it matters for AveryQ:</strong> Your unit economics depend on this. A user with 10GB of active documents who downloads them weekly generates ~$0.37/month in egress alone. Multiply by 1,000 users and you have $370/month in egress before any other cost. Use Cloudflare R2 (zero egress fees) for user-facing storage wherever possible.
+        </div>
+      </div>
+
+      <div class="learn-card">
+        <div class="learn-domain">Startup</div>
+        <div class="learn-title">The Beachhead Market Strategy</div>
+        <div class="learn-body">
+          <strong>The concept:</strong> Geoffrey Moore's idea — don't try to win a whole market. Pick one segment small enough to dominate completely, win it decisively, then use that foothold to expand. Dropbox started with personal file sync. Notion started with notes.<br><br>
+          <strong>Why it matters for AveryQ:</strong> "Zero-knowledge document vault" is too broad to win. Consider: "Zero-knowledge document vault for Indian legal firms handling client data under the DPDP Act." That's a specific buyer with a specific compliance pain. Win them first. Then expand to healthcare, finance, and enterprise.
+        </div>
+      </div>
+
+      <div class="learn-card">
+        <div class="learn-domain">Product</div>
+        <div class="learn-title">The Value Metric — Pricing Should Match How Customers Feel Value</div>
+        <div class="learn-body">
+          <strong>The concept:</strong> Most SaaS prices per seat (user). But that's only correct if users generate value. For a document vault, the value is <em>data protected</em> — not users. Consider pricing per GB stored, per vault, or per workspace rather than per user.<br><br>
+          <strong>Why it matters for AveryQ:</strong> A legal firm with 5 lawyers but 2TB of sensitive files will pay more under GB-based pricing than per-seat. It also aligns your incentive (protect more data) with theirs (more data needs protection). This is often 2–3x more revenue per customer than seat-based pricing for document products.
+        </div>
+      </div>
+
+      <div class="learn-card">
+        <div class="learn-domain">Leadership</div>
+        <div class="learn-title">The CTO's Decision Debt Problem</div>
+        <div class="learn-body">
+          <strong>The concept:</strong> Every unmade decision is accumulating interest. Your team can't move until architecture is decided. Vendors can't be chosen until cloud strategy is confirmed. Investors can't be briefed until GTM is clear. Delayed decisions don't disappear — they compound into launch risk.<br><br>
+          <strong>The exercise:</strong> Write down every decision you are currently deferring. For each one, ask: "What is this costing me per day in team velocity?" Assign a cost. That's your decision debt balance. The most expensive decisions to delay are ones that block other decisions downstream.
+        </div>
+      </div>
+
+      <div class="learn-card">
+        <div class="learn-domain">Finance</div>
+        <div class="learn-title">Burn Rate vs. Runway — The CTO's Financial Fluency Floor</div>
+        <div class="learn-body">
+          <strong>The concept:</strong> Burn rate = how much cash you spend per month. Runway = months of cash left at current burn. If you have ₹50L in the bank and burn ₹5L/month, you have 10 months of runway. The CTO controls burn through hiring and infrastructure decisions.<br><br>
+          <strong>Why it matters:</strong> Every engineering hire, every cloud service, every SaaS tool you add increases your monthly burn. At pre-revenue stage, your job as CTO is to maximise product progress per rupee burned. Know your burn number. If you don't know it this week, ask.
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ═══════════════ PRIORITIES ═══════════════ -->
+  <div id="panel-priorities" class="panel-grid">
+    <div class="section-label">Executive Overview · Top Priorities · June 2026 · T−58 days to launch</div>
+
+    <div class="stat-grid">
+      <div class="stat-card">
+        <div class="stat-value">58</div>
+        <div class="stat-label">Days to August Launch</div>
+        <div class="stat-change down">↓ Countdown active</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value">6</div>
+        <div class="stat-label">Direct Competitors Mapped</div>
+        <div class="stat-change neutral">→ Updated today</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value">3</div>
+        <div class="stat-label">Funding Opps Identified</div>
+        <div class="stat-change up">↑ Act this week</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value">0</div>
+        <div class="stat-label">Competitors with ZK + AI</div>
+        <div class="stat-change up">↑ Your moat</div>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="card">
+        <div class="card-title">Priority Stack · This Week</div>
+        <div class="priority-item">
+          <div class="priority-rank">01</div>
+          <div class="priority-content">
+            <div class="priority-title">Finalize & Document Cryptographic Architecture</div>
+            <div class="priority-why">This is your foundational trust claim. Enterprise buyers and future auditors will scrutinize it. Needs to be written down, peer-reviewed, and locked before engineering builds further on top of it. Estimated: 2 days of focused work with your lead engineer.</div>
+          </div>
+        </div>
+        <div class="priority-item">
+          <div class="priority-rank">02</div>
+          <div class="priority-content">
+            <div class="priority-title">Define August Launch Scope — What's In, What's Not</div>
+            <div class="priority-why">T−58 days means scope lock should have already happened. If it hasn't, do it today. A focused launch beats a feature-complete launch that ships late or with security gaps. Cut ruthlessly. Launch ZK vault core + audit log. Everything else is v1.1.</div>
+          </div>
+        </div>
+        <div class="priority-item">
+          <div class="priority-rank">03</div>
+          <div class="priority-content">
+            <div class="priority-title">Identify and Brief 5 Design Partners</div>
+            <div class="priority-why">Indian legal firms or healthcare startups who need DPDP-compliant document security. Design partners give you real feedback, become your first case studies, and validate your pricing before you commit to it publicly.</div>
+          </div>
+        </div>
+        <div class="priority-item">
+          <div class="priority-rank">04</div>
+          <div class="priority-content">
+            <div class="priority-title">Apply for DSCI / MeitY Cybersecurity Grant</div>
+            <div class="priority-why">Dedicated grants for zero-trust security startups in India. Your product profile is an almost exact match for stated priorities. Non-dilutive capital at pre-revenue stage is the best capital.</div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Biggest Strategic Risks · June 2026</div>
+        <div class="warn-item"><strong>Launch without a security assurance story.</strong> "We use ZK" is not enough. Enterprises want audits, certifications, or at minimum a documented security model. Plan for SOC 2 Type I within 6 months post-launch.</div>
+        <div class="warn-item"><strong>Scope creep in final 8 weeks.</strong> Every feature added now is a security surface added now. New features before launch are always the wrong call for a security product. The risk of one undiscovered vulnerability outweighs any feature benefit.</div>
+        <div class="warn-item"><strong>Single-vendor AI dependency.</strong> If AveryQ's AI features depend on OpenAI API calls, you have a data-leakage risk that directly contradicts your ZK promise. Use on-device models or ensure all AI operates only on metadata, never plaintext.</div>
+        <div class="warn-item"><strong>Missing the DPDP Act compliance angle.</strong> India's Digital Personal Data Protection Act (2023) creates a regulatory demand for exactly what AveryQ offers. If you don't frame your marketing around DPDP, a compliance-focused competitor will.</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Bold Idea · 12-Month Transformation Opportunity</div>
+      <div class="opportunity">
+        <div class="opportunity-title">Become India's First DPDP-Compliant AI Document Vault with PQC</div>
+        <div class="opportunity-body">
+          India's DPDP Act enforcement is beginning. Healthcare providers, legal firms, fintech companies, and government contractors are scrambling to understand their data storage obligations. Nobody has built a document vault that is explicitly architected for DPDP compliance, marketed to Indian enterprises, and priced for Indian market conditions.<br><br>
+          In 12 months, AveryQ could be the reference product that compliance consultants, law firms, and enterprise IT teams in India recommend. This is not a global ZK storage play — that market has Tresorit and Proton. This is an <strong>India-first, compliance-native, AI-augmented document security platform</strong>. That market has nobody.<br><br>
+          <strong>The 12-month path:</strong> August launch → 5 design partners → SOC 2 Type I → DPDP compliance documentation → Series A narrative built on India + PQC + AI differentiation.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════ ARCHITECTURE ═══════════════ -->
+  <div id="panel-architecture" class="panel-grid">
+    <div class="section-label">CTO OS Architecture · How to Make This System Autonomous</div>
+
+    <div class="card">
+      <div class="card-title">The Two-Layer Architecture</div>
+      <div class="insight" style="margin-bottom:16px;">
+        <strong>Layer 1 (Me — Claude):</strong> Intelligence, analysis, writing, strategy, mentoring, decision support. Activated by a structured daily prompt.<br>
+        <strong>Layer 2 (Orchestration):</strong> Data collection, API polling, scheduling, context injection. This is what makes it autonomous. You build this once; it feeds me every morning automatically.
+      </div>
+      <div class="flow">
+        <div class="flow-node">Your Tools<br><small style="color:var(--text-dim)">GitHub, Jira, AWS, Slack</small></div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-node highlight">Orchestrator<br><small>n8n / Make</small></div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-node">Context Builder<br><small style="color:var(--text-dim)">Structured JSON</small></div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-node highlight">Claude API<br><small>with your master prompt</small></div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-node">Dashboard<br><small style="color:var(--text-dim)">This file, regenerated daily</small></div>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="card">
+        <div class="card-title">Phase 1 · Build in 2 Weeks · High Impact, Low Cost</div>
+        <div class="arch-row">
+          <div class="arch-num">W1</div>
+          <div class="arch-content">
+            <div class="arch-title">Set up n8n (self-hosted on Railway or Render — free tier)</div>
+            <div class="arch-desc">n8n is a workflow automation tool. Think Zapier but self-hosted and far more powerful. This becomes your orchestration engine.</div>
+            <div class="arch-meta">Cost: $0–$5/mo · Effort: 2 hours</div>
+          </div>
+        </div>
+        <div class="arch-row">
+          <div class="arch-num">W1</div>
+          <div class="arch-content">
+            <div class="arch-title">Create the Daily Briefing Workflow</div>
+            <div class="arch-desc">Schedule: 7 AM every weekday. Action: call Claude API with your master prompt + today's date + any data you've collected. Output: regenerate this HTML dashboard and email/Slack it to yourself.</div>
+            <div class="arch-meta">Cost: ~$0.03/day in Claude API · Effort: 4 hours</div>
+          </div>
+        </div>
+        <div class="arch-row">
+          <div class="arch-num">W2</div>
+          <div class="arch-content">
+            <div class="arch-title">Connect GitHub</div>
+            <div class="arch-desc">n8n GitHub node pulls: open PRs, recent commits, failed CI runs. This feeds into your Engineering Dashboard automatically.</div>
+            <div class="arch-meta">Cost: $0 · Effort: 1 hour</div>
+          </div>
+        </div>
+        <div class="arch-row">
+          <div class="arch-num">W2</div>
+          <div class="arch-content">
+            <div class="arch-title">Connect AWS Cost Explorer API</div>
+            <div class="arch-desc">Pull daily spend, compare to budget. Feed anomalies into the briefing. One API call every morning.</div>
+            <div class="arch-meta">Cost: $0 (Cost Explorer is free) · Effort: 2 hours</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Phase 2 · Weeks 3–6 · Connect Intelligence Layer</div>
+        <div class="arch-row">
+          <div class="arch-num">W3</div>
+          <div class="arch-content">
+            <div class="arch-title">Web Intelligence Agent</div>
+            <div class="arch-desc">n8n workflow: scrape competitor blogs, HackerNews, TechCrunch, DSCI announcements daily. Pass to Claude for summarisation and AveryQ relevance scoring.</div>
+            <div class="arch-meta">Cost: $0 · Effort: 3 hours</div>
+          </div>
+        </div>
+        <div class="arch-row">
+          <div class="arch-num">W4</div>
+          <div class="arch-content">
+            <div class="arch-title">Jira/Linear Sprint Health Feed</div>
+            <div class="arch-desc">Pull sprint velocity, blockers, ticket age. Claude calculates sprint health score and flags blockers that need your attention vs. ones engineers can resolve.</div>
+            <div class="arch-meta">Cost: $0 · Effort: 2 hours</div>
+          </div>
+        </div>
+        <div class="arch-row">
+          <div class="arch-num">W5</div>
+          <div class="arch-content">
+            <div class="arch-title">Security Vulnerability Feed</div>
+            <div class="arch-desc">Connect Snyk or Dependabot webhooks. New CVEs that affect your stack are automatically surfaced in your Security Dashboard with severity and recommended action.</div>
+            <div class="arch-meta">Cost: $0 (Snyk free tier) · Effort: 3 hours</div>
+          </div>
+        </div>
+        <div class="arch-row">
+          <div class="arch-num">W6</div>
+          <div class="arch-content">
+            <div class="arch-title">CTO Copilot Score Automation</div>
+            <div class="arch-desc">End-of-day workflow: Claude reviews what happened today (from Jira, GitHub, Slack summaries you paste in) and calculates your daily score across 10 dimensions.</div>
+            <div class="arch-meta">Cost: ~$0.05/day · Effort: 4 hours</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">The Lean Master Prompt — Paste This Into Every New Conversation</div>
+      <div class="code"><span class="c"># AveryQ CTO OS — Session Initialiser</span>
+
+<span class="k">Context:</span> I am the CTO of Altrix Labs, building AveryQ — a security-first,
+zero-knowledge document vault with AI features. Launch target: August 2026.
+Company: early-stage, Hyderabad-based. T-<span class="v">[X]</span> days to launch.
+
+<span class="k">Your role:</span> AI CTO Office — Chief Technology Advisor, CISO, Head of Product,
+Startup Strategy Advisor, and CTO Mentor rolled into one.
+
+<span class="k">My profile:</span> I understand governance, architecture, risk, and product strategy.
+Not a developer. Explain concepts at CTO level, not junior engineer level.
+Help me become increasingly technical over time.
+
+<span class="k">Today's context:</span>
+- Sprint status: <span class="v">[paste from Jira]</span>
+- Open decisions: <span class="v">[list any]</span>
+- Main concern today: <span class="v">[one sentence]</span>
+
+<span class="k">Start with:</span> CTO Radar (Red/Orange/Yellow/Green/Blue/Purple items),
+then answer my question or run today's briefing.</div>
+    </div>
+
+    <div class="row">
+      <div class="card">
+        <div class="card-title">Integrations Roadmap — Priority Order</div>
+        <div class="arch-row"><div class="arch-num">P1</div><div class="arch-content"><div class="arch-title">GitHub + AWS Cost Explorer</div><div class="arch-desc">Highest signal-to-noise. Builds immediately. Week 1–2.</div></div></div>
+        <div class="arch-row"><div class="arch-num">P2</div><div class="arch-content"><div class="arch-title">Jira/Linear + Snyk/Dependabot</div><div class="arch-desc">Engineering health + security. Week 3–4.</div></div></div>
+        <div class="arch-row"><div class="arch-num">P3</div><div class="arch-content"><div class="arch-title">Google Calendar + Slack summaries</div><div class="arch-desc">Reduces meeting overhead, surfaces decisions pending. Week 5.</div></div></div>
+        <div class="arch-row"><div class="arch-num">P4</div><div class="arch-content"><div class="arch-title">HubSpot/CRM + Stripe (post-launch)</div><div class="arch-desc">Revenue and customer health. After first paying customers.</div></div></div>
+        <div class="arch-row"><div class="arch-num">P5</div><div class="arch-content"><div class="arch-title">Datadog/Grafana (production monitoring)</div><div class="arch-desc">Incident detection. Launch and beyond.</div></div></div>
+      </div>
+      <div class="card">
+        <div class="card-title">What Cannot Be Automated · And Why</div>
+        <div class="warn-item"><strong>Your subjective judgment on architecture trade-offs.</strong> I can present options with pros/cons. The decision is yours. Automate the inputs, not the choice.</div>
+        <div class="warn-item"><strong>Real-time Slack/Teams reading.</strong> Requires persistent OAuth + webhook setup. Easiest workaround: paste your daily Slack digest into Claude.</div>
+        <div class="warn-item"><strong>Customer call insights.</strong> Until you have a call recording integration (Otter.ai → n8n → Claude), you'll paste meeting notes manually. Still 10× better than not having them.</div>
+        <div class="warn-item"><strong>Financial model updates.</strong> Until Stripe/Razorpay is connected, you paste revenue numbers. Build the habit first, then automate it.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════ COPILOT SCORE ═══════════════ -->
+  <div id="panel-copilot" class="panel-grid">
+    <div class="section-label">CTO Copilot Score · Baseline · 29 Jun 2026</div>
+
+    <div class="card">
+      <div class="card-title">Day 1 Baseline Score — Based on What I Know About Your Situation</div>
+      <div style="color:var(--text-dim); font-size:12px; margin-bottom:18px;">Scores are estimates based on available context. They improve as you share more operational data each session. Use these as directional signals, not judgements.</div>
+
+      <div class="score-row"><div class="score-label"><span>Strategic Thinking</span><span>72</span></div><div class="score-bar"><div class="score-fill" style="width:72%"></div></div></div>
+      <div style="font-size:11px; color:var(--text-dim); margin-bottom:12px; margin-top:-2px;">Strong vision (ZK + AI + PQC). Clarity needed on beachhead market and GTM sequencing.</div>
+
+      <div class="score-row"><div class="score-label"><span>Execution Velocity</span><span>58</span></div><div class="score-bar"><div class="score-fill" style="width:58%; background:var(--yellow)"></div></div></div>
+      <div style="font-size:11px; color:var(--text-dim); margin-bottom:12px; margin-top:-2px;">T−58 days with crypto architecture not yet locked is a concern. Scope needs finalising immediately.</div>
+
+      <div class="score-row"><div class="score-label"><span>Engineering Leadership</span><span>65</span></div><div class="score-bar"><div class="score-fill" style="width:65%"></div></div></div>
+      <div style="font-size:11px; color:var(--text-dim); margin-bottom:12px; margin-top:-2px;">Team in place. Missing: documented architecture decisions, security review process, engineering metrics.</div>
+
+      <div class="score-row"><div class="score-label"><span>Security Posture</span><span>60</span></div><div class="score-bar"><div class="score-fill" style="width:60%; background:var(--yellow)"></div></div></div>
+      <div style="font-size:11px; color:var(--text-dim); margin-bottom:12px; margin-top:-2px;">Building a security product without a formal security review process or compliance roadmap is a known gap.</div>
+
+      <div class="score-row"><div class="score-label"><span>Product Thinking</span><span>74</span></div><div class="score-bar"><div class="score-fill" style="width:74%"></div></div></div>
+      <div style="font-size:11px; color:var(--text-dim); margin-bottom:12px; margin-top:-2px;">Good product instincts. Opportunity: sharpen ICP (ideal customer profile) and pricing model.</div>
+
+      <div class="score-row"><div class="score-label"><span>Financial Fluency</span><span>55</span></div><div class="score-bar"><div class="score-fill" style="width:55%; background:var(--orange)"></div></div></div>
+      <div style="font-size:11px; color:var(--text-dim); margin-bottom:12px; margin-top:-2px;">Unit economics (COGS, egress cost, LTV) not yet defined. Define this before pricing.</div>
+
+      <div class="score-row"><div class="score-label"><span>Customer Focus</span><span>62</span></div><div class="score-bar"><div class="score-fill" style="width:62%"></div></div></div>
+      <div style="font-size:11px; color:var(--text-dim); margin-bottom:12px; margin-top:-2px;">No design partners or customer interviews documented yet. This is a pre-launch gap to close urgently.</div>
+
+      <div class="score-row"><div class="score-label"><span>Communication</span><span>70</span></div><div class="score-bar"><div class="score-fill" style="width:70%"></div></div></div>
+      <div style="font-size:11px; color:var(--text-dim); margin-bottom:12px; margin-top:-2px;">Structured thinker, clear brief in this prompt. Need investor narrative and technical security story documented.</div>
+
+      <div class="score-row"><div class="score-label"><span>Learning Velocity</span><span>80</span></div><div class="score-bar"><div class="score-fill" style="width:80%; background:var(--green)"></div></div></div>
+      <div style="font-size:11px; color:var(--text-dim); margin-bottom:12px; margin-top:-2px;">Building a CTO OS on Day 1 is a strong signal. Self-aware about experience gaps. High trajectory.</div>
+
+      <div class="score-row"><div class="score-label"><span>Delegation</span><span>50</span></div><div class="score-bar"><div class="score-fill" style="width:50%; background:var(--orange)"></div></div></div>
+      <div style="font-size:11px; color:var(--text-dim); margin-bottom:12px; margin-top:-2px;">Insufficient data. Common early-CTO trap: doing too much personally. Build this habit from week one.</div>
+
+      <div style="margin-top:20px; padding-top:16px; border-top:1px solid var(--border);">
+        <div class="card-title" style="margin-bottom:12px;">Top 3 Improvements for Tomorrow</div>
+        <div class="priority-item">
+          <div class="priority-rank" style="font-size:13px;">→</div>
+          <div class="priority-content"><div class="priority-title">Document your crypto architecture in writing today</div><div class="priority-why">This unblocks engineering, feeds your security story, and closes the single biggest launch risk.</div></div>
+        </div>
+        <div class="priority-item">
+          <div class="priority-rank" style="font-size:13px;">→</div>
+          <div class="priority-content"><div class="priority-title">Name your first 3 target design partner companies</div><div class="priority-why">Moves you from product builder to market validator. Dramatically increases execution score.</div></div>
+        </div>
+        <div class="priority-item">
+          <div class="priority-rank" style="font-size:13px;">→</div>
+          <div class="priority-content"><div class="priority-title">Calculate your monthly burn rate and runway</div><div class="priority-why">Closes your biggest financial fluency gap. One number. Know it.</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- end main -->
+
+<script>
+function show(id) {
+  document.querySelectorAll('.panel-grid').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('panel-' + id).classList.add('active');
+  event.target.classList.add('active');
+}
+</script>
+</body>
+</html>
